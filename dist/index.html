@@ -19,7 +19,9 @@
       ><button class="nav" data-view="favorites">
         ♡ <span>Favoritos</span><b id="favtotal">0</b></button
       ><button class="nav" data-view="review">
-        ◷ <span>Revisar BPM</span><b id="reviewtotal">0</b>
+        ◷ <span>Revisar BPM</span><b id="reviewtotal">0</b></button
+      ><button class="nav nav-count" id="openCount" type="button">
+        ① <span>Contar tiempos</span>
       </button>
       <div class="aside-label lists-label">
         <span>TUS LISTAS</span>
@@ -45,7 +47,7 @@
       ><button id="settingsBtn" class="secondary">Ajustes</button
       ><small id="offlineStatus" role="status"></small
       ><small id="currentMode"></small>
-      <div class="version">VERSIÓN · 0.4</div>
+      <div class="version">VERSIÓN · 0.5</div>
       </div>
     </aside>
     <main>
@@ -737,7 +739,63 @@
         </button>
       </div>
     </section>
-    <dialog id="queueDialog" aria-labelledby="queueTitle">
+    <section id="countView" class="count-view" hidden aria-label="Contar tiempos">
+      <div class="count-top">
+        <div>
+          <div class="eyebrow">EJERCICIO DE MUSICALIDAD</div>
+          <h2>Contar tiempos</h2>
+        </div>
+        <button id="closeCount" class="secondary">Volver a la biblioteca</button>
+      </div>
+      <div class="count-song">
+        <label for="countTrack">Canción</label>
+        <select id="countTrack"></select>
+        <button id="countPlay" class="primary">▶ / Ⅱ</button>
+      </div>
+      <p id="countStatus" class="count-status" role="status" aria-live="polite"></p>
+      <div class="count-board">
+        <div class="count-meta">
+          <strong id="countBlock">Bloque —</strong><span id="countPhrase"></span>
+        </div>
+        <div id="countCells" class="count-cells" aria-hidden="true"><div class="count-cell one" data-count="1"><span>1</span></div><div class="count-cell even" data-count="2"><span>2</span></div><div class="count-cell odd" data-count="3"><span>3</span></div><div class="count-cell even" data-count="4"><span>4</span></div><div class="count-cell odd" data-count="5"><span>5</span></div><div class="count-cell even" data-count="6"><span>6</span></div><div class="count-cell odd" data-count="7"><span>7</span></div><div class="count-cell even" data-count="8"><span>8</span></div></div>
+        <div class="count-legend">
+          <span><i class="lg one"></i>El 1 (inicio del bloque)</span
+          ><span><i class="lg odd"></i>Impares</span
+          ><span><i class="lg even"></i>Pares</span>
+        </div>
+      </div>
+      <div class="count-options">
+        <div id="countHighlight" class="segmented" role="group" aria-label="Qué marcar">
+          <button data-highlight="all" aria-pressed="true">Todos</button
+          ><button data-highlight="odd" aria-pressed="false">Impares</button
+          ><button data-highlight="even" aria-pressed="false">Pares</button
+          ><button data-highlight="one" aria-pressed="false">Solo el 1</button>
+        </div>
+        <label><input id="countHideNumbers" type="checkbox" /> Ocultar números</label>
+        <label><input id="countClick" type="checkbox" /> Clic de metrónomo</label>
+      </div>
+      <details class="count-adjust">
+        <summary>¿El 1 no cae donde lo oyes? Ajústalo</summary>
+        <p>
+          Con la canción sonando, pulsa <b>Marcar el 1</b> (o la tecla 1) justo cuando
+          suene el 1. Los botones finos mueven la cuenta un tiempo o unos milisegundos.
+        </p>
+        <button id="countMarkOne" class="primary count-mark">Marcar el 1 ahora</button>
+        <div id="countNudges" class="count-nudges">
+          <button class="secondary" data-shift-beats="-1">◀ 1 tiempo</button
+          ><button class="secondary" data-shift-beats="1">1 tiempo ▶</button
+          ><button class="secondary" data-shift-ms="-20">−20 ms</button
+          ><button class="secondary" data-shift-ms="20">+20 ms</button
+          ><button class="secondary" data-shift-bpm="-0.05">−0,05 BPM</button
+          ><button class="secondary" data-shift-bpm="0.05">+0,05 BPM</button>
+        </div>
+        <div class="count-adjust-foot">
+          <button id="countDetect" class="secondary">Detectar de nuevo</button
+          ><button id="countSave" class="secondary">Guardar ajuste</button>
+        </div>
+      </details>
+    </section>
+        <dialog id="queueDialog" aria-labelledby="queueTitle">
       <div class="dialog-head">
         <h2 id="queueTitle">Cola de reproducción</h2>
         <button id="closeQueue" class="icon-button" aria-label="Cerrar cola">

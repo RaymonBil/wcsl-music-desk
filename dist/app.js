@@ -12,6 +12,7 @@ import { estimatedBackupBytes } from "./share-core.js";
 import { describePlaylist, setupPointerReordering } from "./list-controls.js";
 import { openLibraryDatabase } from "./database.js";
 import { fetchSession, createCloudSync } from "./cloud-sync.js";
+import { createCountController } from "./count-controls.js";
 import { applyPlaybackSpeed } from "./playback.js";
 import {
   DEFAULT_PLAYLISTS,
@@ -1576,6 +1577,27 @@ async function init() {
       await cloud.start();
       await reload();
     }
+    createCountController({
+      $,
+      state,
+      audio,
+      notify,
+      play: (id) => play(id),
+      getTrack: get,
+      fetchAudio: async (id) => {
+        const t = await get(id);
+        return t?.blob || (await cloud?.fetchBlob(id)) || null;
+      },
+      decode,
+      canSave: () => state.mode === "edit",
+      saveGrid: async (id, grid) => {
+        const t = await get(id);
+        if (!t) return;
+        const { blob, ...rest } = t;
+        await save({ ...rest, beatGrid: grid });
+        await reload();
+      },
+    });
     let adjusted = 0,
       renamed = 0;
     for (const t of state.mode === "edit" ? state.tracks : []) {

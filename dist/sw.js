@@ -1,5 +1,5 @@
 // Solo el shell de la app. Los audios y paquetes viven en IndexedDB, no en la red.
-const CACHE = "wcsl-shell-0.4-r3";
+const CACHE = "wcsl-shell-0.5-r1";
 const FILES = [
   "./",
   "./index.html",
@@ -19,6 +19,9 @@ const FILES = [
   "./queue-core.js",
   "./cloud-core.js",
   "./cloud-sync.js",
+  "./beat-grid.js",
+  "./beat-worker.js",
+  "./count-controls.js",
   "./tempo-core.js",
   "./tempo-worker.js",
 ];
