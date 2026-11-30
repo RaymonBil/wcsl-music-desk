@@ -1,5 +1,5 @@
 // Pestaña «Contar tiempos»: bloques de 8 sincronizados con la canción que suena.
-import { beatPosition, markOne, shiftGrid } from "./beat-grid.js";
+import { beatPosition, markOne, shiftGrid, GRID_VERSION } from "./beat-grid.js";
 
 const LEAD_SECONDS = 0.05; // se adelanta un poco la luz para compensar la latencia de salida
 const ANALYSIS_RATE = 11025;
@@ -88,7 +88,9 @@ export function createCountController({
     if (!force) {
       const local = !canSave() ? readLocal(id) : null;
       if (local?.bpm) return local;
-      if (track.beatGrid?.bpm) return track.beatGrid;
+      const saved = track.beatGrid;
+      const stale = saved?.source === "auto" && (saved.v || 0) < GRID_VERSION;
+      if (saved?.bpm && !stale) return saved;
     }
     const token = ++analyzing;
     $("countStatus").textContent = "Analizando el pulso de la canción… (unos segundos)";

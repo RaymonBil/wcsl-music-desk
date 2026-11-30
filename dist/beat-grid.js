@@ -1,6 +1,7 @@
 // Rejilla de tiempos de una canción: pulso exacto, fase de cada tiempo y dónde cae el «1»
 // de cada bloque de 8. Lógica pura (sin DOM): se usa en un Worker y se prueba con node:test.
 
+export const GRID_VERSION = 2; // sube cuando mejora el detector: las rejillas automáticas antiguas se recalculan
 const FRAME_SECONDS = 0.01; // 100 tramas por segundo
 const LOW_CUTOFF_HZ = 150; // graves: bombo
 
@@ -22,40 +23,56 @@ function normalize(values) {
   return values;
 }
 
-/** Envolventes de ataque (todo el espectro y graves) y energía, a 100 tramas/s. */
+/**
+ * Envolventes a 100 tramas/s:
+ * - onset: flujo logarítmico de agudos (derivada de la señal) + graves, suavizado. Destaca
+ *   golpes de caja, palmas y bombo aunque la mezcla esté muy comprimida (pop actual).
+ * - lowOnset / lowRms: graves (bombo) para separar impares y pares.
+ * - rms: energía general para detectar cambios de frase.
+ */
 export function onsetEnvelopes(samples, sampleRate) {
   const hop = Math.max(1, Math.round(sampleRate * FRAME_SECONDS));
   const frameRate = sampleRate / hop;
   const frames = Math.floor(samples.length / hop);
   const rms = new Float32Array(frames);
   const lowRms = new Float32Array(frames);
+  const highLog = new Float32Array(frames);
+  const lowLog = new Float32Array(frames);
   const alpha = 1 - Math.exp((-2 * Math.PI * LOW_CUTOFF_HZ) / sampleRate);
-  let low = 0;
+  let low = 0,
+    previous = 0;
   for (let f = 0; f < frames; f++) {
     let energy = 0,
-      lowEnergy = 0;
+      lowEnergy = 0,
+      highEnergy = 0;
     for (let j = f * hop, end = j + hop; j < end; j++) {
       const x = samples[j];
+      const d = x - previous;
+      previous = x;
       low += alpha * (x - low);
       energy += x * x;
       lowEnergy += low * low;
+      highEnergy += d * d;
     }
     rms[f] = Math.sqrt(energy / hop);
     lowRms[f] = Math.sqrt(lowEnergy / hop);
+    highLog[f] = Math.log(1 + (1000 * highEnergy) / hop);
+    lowLog[f] = Math.log(1 + (1000 * lowEnergy) / hop);
   }
-  const diff = (values) => {
+  const flux = (values) => {
     const out = new Float32Array(values.length);
     for (let i = 1; i < values.length; i++) out[i] = Math.max(0, values[i] - values[i - 1]);
     return out;
   };
-  const window = Math.round(frameRate * 2);
-  return {
-    frameRate,
-    onset: normalize(movingBaseline(diff(rms), window)),
-    lowOnset: normalize(movingBaseline(diff(lowRms), window)),
-    rms,
-    lowRms,
-  };
+  const window = Math.round(frameRate * 0.5);
+  const high = normalize(movingBaseline(flux(highLog), window));
+  const lowOnset = normalize(movingBaseline(flux(lowLog), window));
+  const raw = new Float32Array(frames);
+  for (let i = 0; i < frames; i++) raw[i] = high[i] + 0.7 * lowOnset[i];
+  const onset = new Float32Array(frames);
+  for (let i = 2; i < frames - 2; i++)
+    onset[i] = (raw[i - 2] + 2 * raw[i - 1] + 3 * raw[i] + 2 * raw[i + 1] + raw[i + 2]) / 9;
+  return { frameRate, onset: normalize(onset), lowOnset, rms, lowRms };
 }
 
 // Valor de la envolvente cerca de una posición (tolera ±1 trama).
@@ -68,8 +85,10 @@ function peakNear(values, position) {
 function gridScore(onset, period, phase) {
   let score = 0,
     count = 0;
-  for (let p = phase; p < onset.length; p += period) {
-    score += peakNear(onset, p);
+  for (let p = phase; p < onset.length - 1; p += period) {
+    const i = Math.floor(p),
+      t = p - i;
+    score += onset[i] * (1 - t) + onset[i + 1] * t;
     count++;
   }
   return count ? score / count : 0;
@@ -186,7 +205,7 @@ export function findDownbeat(env, bpm, phaseSeconds) {
   };
 }
 
-/** Análisis completo: { bpm, offset (s del primer «1»), confidence, source: "auto", v: 1 } */
+/** Análisis completo: { bpm, offset (s del primer «1»), confidence, source: "auto", v } */
 export function analyzeBeatGrid(samples, sampleRate, bpmHint) {
   const env = onsetEnvelopes(samples, sampleRate);
   const grid = fitBeatGrid(env, bpmHint);
@@ -197,7 +216,7 @@ export function analyzeBeatGrid(samples, sampleRate, bpmHint) {
     offset: down.offset,
     confidence: Math.min(grid.confidence, Math.max(0.2, down.parityConfidence * 2)),
     source: "auto",
-    v: 1,
+    v: GRID_VERSION,
   };
 }
 
