@@ -9,7 +9,7 @@ compatibility_date = "2026-11-16"
 # aplicaciones de Access que protegen el sitio. La AUD no es secreta.
 ACCESS_TEAM_DOMAIN = "https://cold-salad-734d.cloudflareaccess.com"
 # Producción (wcsl-music-desk.pages.dev) y vistas previas (*.wcsl-music-desk.pages.dev).
-ACCESS_AUD = "23a0857b40f343b674c063301537b944e4e9742d49a23ad3c00dd2a4d56437b1,7daa9a94c6df01deda8e708c43dc7fbb24c21c96e4d4f70af0b5dec523bee5d4"
+ACCESS_AUD = "3bb70c5f64d08d6c90899c1fbf8b087caf4a6c2bf4410473735489a3b30d2742,7daa9a94c6df01deda8e708c43dc7fbb24c21c96e4d4f70af0b5dec523bee5d4"
 
 [[d1_databases]]
 binding = "DB"
