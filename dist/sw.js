@@ -1,9 +1,12 @@
 // Solo el shell de la app. Los audios y paquetes viven en IndexedDB, no en la red.
-const CACHE = "wcsl-shell-0.5-r2";
+const CACHE = "wcsl-shell-0.5-r3";
 const FILES = [
   "./",
   "./index.html",
   "./style.css",
+  "./brand/wcs-levante-negro.png",
+  "./fonts/SpaceGrotesk_400Regular.ttf",
+  "./fonts/SpaceGrotesk_700Bold.ttf",
   "./app.js",
   "./library-core.js",
   "./database.js",
